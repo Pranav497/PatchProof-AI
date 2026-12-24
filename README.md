@@ -273,6 +273,38 @@ PatchProof AI is being designed around the following principles:
 
 ---
 
+## Compatibility Analysis and Safe Upgrade Recommendations
+
+PatchProof AI now evaluates upgrade candidates using three checks:
+
+1. **Security validation:** Re-evaluates candidate versions against retrieved OSV advisories.
+2. **Dependency constraint validation:** Checks whether the candidate satisfies the project's version requirements.
+3. **Python runtime compatibility:** Checks the package's PyPI `Requires-Python` metadata against the project's Python version.
+
+### Recommendation Pipeline
+
+A candidate is recommended only when all three checks return a successful result.
+
+The pipeline:
+- Extracts fixed versions from affected advisories.
+- Evaluates candidates in ascending version order.
+- Rejects candidates that violate project constraints.
+- Rejects candidates that remain affected or have unknown security status.
+- Rejects candidates with incompatible or unknown Python compatibility.
+- Returns a structured recommendation with supporting check results.
+
+### Example
+
+For `requests==2.19.0`, Python `3.13`, and the constraint `>=2.0,<3.0`, the live test recommended `2.33.0`.
+
+Results:
+- Security status: Unaffected by retrieved, supported OSV ranges.
+- Requirement status: Compatible.
+- Python status: Compatible.
+- Overall status: Recommended.
+
+**Important limitation:** These checks do not guarantee complete application compatibility, transitive dependency resolution, or freedom from all vulnerabilities.
+
 ## 🗺️ Development Roadmap
 
 | Phase | Planned Work |
