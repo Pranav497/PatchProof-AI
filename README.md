@@ -1,122 +1,159 @@
-# 🛡️ PatchProof AI
+# PatchProof AI 🛡️
 
-### From Vulnerability Detection to Evidence-Backed, Verified Remediation
+### From Vulnerability Detection to Evidence-Based Remediation
 
-PatchProof AI is an AI-assisted security remediation tool designed to help Python developers identify vulnerable dependencies, investigate security advisories, find suitable upgrade candidates, and generate reviewable security fixes.
+PatchProof AI is an AI-assisted Python dependency security tool designed to detect vulnerable dependencies, analyze security advisories, recommend compatible upgrades, and eventually generate verifiable remediation patches.
 
-Instead of simply reporting vulnerabilities, PatchProof AI aims to guide developers through a transparent remediation workflow with evidence-backed recommendations and human approval.
+It combines **deterministic security analysis** with **local AI-assisted investigation** to make dependency security analysis more understandable, explainable, and reliable.
 
-**Project Status:** 🚧 Under Active Development  
-**Hackathon:** ATOM AI Hackathon — AIbrix × The Skillians  
-**Primary Language:** Python
+The core principle is simple:
+
+> AI can explain security evidence, but deterministic logic must control security decisions.
 
 ---
 
 ## 🎯 Problem Statement
 
-Modern Python applications depend on third-party libraries. These dependencies can contain known security vulnerabilities.
+Python projects depend on third-party libraries that may contain known security vulnerabilities.
 
 Developers often face several challenges:
 
-- Identifying vulnerable package versions.
-- Understanding security advisories.
-- Finding appropriate fixed versions.
-- Avoiding dependency compatibility problems.
-- Applying fixes without breaking existing applications.
-- Verifying that remediation actually worked.
+- Identifying vulnerable dependency versions.
+- Understanding security advisories and CVE/GHSA references.
+- Finding fixed versions.
+- Checking whether an upgrade is compatible with project requirements.
+- Understanding whether a recommended version supports their Python runtime.
+- Verifying whether a proposed remediation actually resolves the identified issue.
 
-Existing vulnerability scanners primarily focus on detection. PatchProof AI aims to extend this process toward evidence-backed remediation and independent verification.
+PatchProof AI aims to bring these steps into one evidence-driven workflow.
 
-## 💡 Our Solution
+---
 
-PatchProof AI aims to provide an end-to-end workflow:
+## 💡 Our Approach
 
-1. **Dependency Analysis:** Read Python project dependencies.
-2. **Vulnerability Detection:** Query OSV.dev for known vulnerabilities.
-3. **Version Evaluation:** Compare installed versions against affected version ranges.
-4. **Advisory Deduplication:** Group duplicate advisory records using shared identifiers and aliases.
-5. **Compatibility Analysis:** Evaluate potential upgrade versions against project requirements.
-6. **AI Investigation:** Investigate confirmed security findings using advisory evidence.
-7. **Patch Generation:** Prepare reviewable dependency updates.
-8. **Human Approval:** Allow developers to review proposed changes before applying them.
-9. **Independent Verification:** Recheck dependencies after remediation.
-10. **Security Reporting:** Generate understandable reports containing findings and verification evidence.
+PatchProof AI follows a structured dependency security workflow:
+
+1. Parse project dependencies.
+2. Query vulnerability information from OSV.dev.
+3. Analyze affected version ranges using deterministic logic.
+4. Group duplicate advisories using vulnerability identifiers and aliases.
+5. Extract available fixed versions.
+6. Check project version constraints.
+7. Check Python runtime compatibility using PyPI metadata.
+8. Recommend a safe upgrade candidate.
+9. Use a local AI model to explain the available advisory evidence.
+10. Validate AI-generated advisory IDs and fixed versions against the original evidence.
+
+Future stages will introduce patch generation, human approval, and independent post-remediation verification.
 
 ---
 
 ## ⚙️ Current Implemented Features
 
-The following capabilities have been implemented and tested:
-
-| Feature | Status |
-|---|---|
-| Requirements file parsing | ✅ Implemented |
-| Dependency information extraction | ✅ Implemented |
-| OSV.dev API integration | ✅ Implemented |
-| Live vulnerability lookup | ✅ Implemented |
-| Python package version comparison | ✅ Implemented |
-| OSV affected-range evaluation | ✅ Implemented |
-| Fixed-version extraction | ✅ Implemented |
-| Advisory deduplication using aliases | ✅ Implemented |
-| Automated unit tests | ✅ Implemented |
-
 ### 1. Dependency Parser
+- Parses Python dependencies from `requirements.txt`.
+- Extracts package names and version specifiers.
+- Identifies exact pinned versions.
+- Extracts package extras, environment markers, and direct URLs.
+- Handles invalid requirement lines.
 
-Reads Python dependency files and extracts:
+### 2. OSV Vulnerability Integration
+- Integrates with the OSV.dev vulnerability API.
+- Queries vulnerabilities using package name, ecosystem, and installed version.
+- Handles API timeouts and request errors.
+- Returns structured vulnerability information.
 
-- Package name
-- Version specifier
-- Exact pinned version
-- Package extras
-- Environment markers
-- Direct package URL
-
-Invalid dependency lines are recorded separately.
-
-### 2. OSV.dev Integration
-
-Uses the OSV.dev vulnerability database to retrieve known security advisories.
-
-API endpoint:
-
-`https://api.osv.dev/v1/query`
-
-The integration handles API timeouts, HTTP errors, and invalid JSON responses.
-
-### 3. Deterministic Vulnerability Engine
-
-Uses Python's `packaging` library to compare package versions.
-
-Supported OSV ecosystem range events currently include:
-
-- `introduced`
-- `fixed`
-- `last_affected`
-
-The engine classifies findings as:
-
-- `affected`
-- `unaffected`
-- `unknown`
-- `not_applicable` (advisory-level evaluation)
-
-Unsupported or malformed range information is treated conservatively rather than automatically classified as safe.
+### 3. Deterministic Vulnerability Analysis
+- Evaluates installed versions against supported OSV ecosystem version ranges.
+- Supports `introduced`, `fixed`, and `last_affected` events.
+- Uses Python's `packaging` library for version comparison.
+- Distinguishes between affected, unaffected, unknown, and not-applicable results.
 
 ### 4. Advisory Deduplication
+- Groups vulnerability records using IDs and aliases.
+- Connects related CVE, GHSA, and PYSEC identifiers.
+- Preserves original advisory records for evidence and analysis.
 
-OSV may return multiple advisory records describing the same underlying vulnerability.
+### 5. Compatibility Engine
+- Extracts fixed-version candidates from vulnerability records.
+- Checks candidates against project version constraints.
+- Evaluates candidate versions against retrieved OSV advisory evidence.
+- Checks Python runtime compatibility using PyPI package metadata.
+- Recommends an upgrade only when the implemented checks pass.
 
-PatchProof AI groups records using shared identifiers and aliases, such as:
+### 6. Local AI Investigator
+- Integrates Ollama with the Qwen2.5 1.5B model.
+- Generates human-readable explanations from structured vulnerability evidence.
+- Preserves advisory group information.
+- Validates generated advisory IDs against original evidence.
+- Validates fixed versions against the corresponding advisory group.
+- Rejects missing groups, invented identifiers, and unsupported fixed versions.
+- Handles invalid JSON, connection errors, and timeouts.
 
-- GHSA identifiers
-- CVE identifiers
-- PYSEC identifiers
-
-Original advisory records are preserved so their individual evidence and fixed-version information remain available.
+**Important:** The AI investigator assists with explanations. It does not independently determine vulnerability status, select upgrade candidates, execute commands, or verify that a remediation has succeeded.
 
 ---
 
-## 🏗️ Project Architecture
+## 🏗️ System Architecture
+
+```text
+                  Python Project
+                        |
+                        v
+               Dependency Parser
+                        |
+                        v
+                 OSV.dev API
+                        |
+                        v
+             Vulnerability Engine
+                        |
+              Advisory Deduplication
+                        |
+                        v
+              Compatibility Engine
+                 /            \
+                v              v
+         Version Constraints  Python Runtime
+                 \            /
+                        |
+                        v
+              Safe Upgrade Candidate
+                        |
+                        v
+                AI Investigator
+                        |
+                  Ollama Local
+                 Qwen2.5 1.5B
+                        |
+                        v
+              Evidence Validation
+                        |
+                        v
+               Structured Analysis
+```
+
+*The architecture represents implemented functionality through Day 5. Remediation and verification stages are planned.*
+
+---
+
+## 🧰 Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Python | Core application logic |
+| Requests | HTTP API integration |
+| Packaging | Dependency parsing and version comparison |
+| OSV.dev | Open-source vulnerability intelligence |
+| PyPI JSON API | Python package compatibility metadata |
+| Ollama | Local LLM execution |
+| Qwen2.5 1.5B | AI-assisted vulnerability investigation |
+| Pytest | Automated testing |
+| Git & GitHub | Version control |
+
+---
+
+## 📂 Project Structure
 
 ```text
 PatchProof-AI/
@@ -127,13 +164,18 @@ PatchProof-AI/
 │   ├── __init__.py
 │   ├── dependency_parser.py
 │   ├── osv_client.py
-│   └── vulnerability_engine.py
+│   ├── vulnerability_engine.py
+│   ├── compatibility_engine.py
+│   ├── python_compatibility.py
+│   └── ai_investigator.py
 │
 ├── tests/
-│   ├── __init__.py
 │   ├── test_dependency_parser.py
 │   ├── test_osv_client.py
-│   └── test_vulnerability_engine.py
+│   ├── test_vulnerability_engine.py
+│   ├── test_compatibility_engine.py
+│   ├── test_python_compatibility.py
+│   └── test_ai_investigator.py
 │
 ├── data/
 │   └── sample_requirements.txt
@@ -143,210 +185,176 @@ PatchProof-AI/
 └── .gitignore
 ```
 
-Additional modules will be introduced as development progresses.
-
-## 🧰 Technology Stack
-
-| Technology | Purpose |
-|---|---|
-| Python | Core development |
-| Requests | API communication |
-| Packaging | Dependency and version analysis |
-| OSV.dev | Open-source vulnerability intelligence |
-| Pytest | Automated testing |
-| Git & GitHub | Version control |
-| Streamlit | Planned user interface |
-| AI/LLM | Planned security investigation and remediation assistance |
-
 ---
 
 ## 🚀 Getting Started
 
 ### Prerequisites
 
-- Python 3.10 or newer
+- Python 3.10 or later
 - Git
-- Internet connection for OSV.dev API access
+- Ollama (for local AI investigation)
+- Qwen2.5 1.5B model
 
-### 1. Clone the repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/Pranav497/PatchProof-AI.git
+```
 
+```bash
 cd PatchProof-AI
 ```
 
-### 2. Create a virtual environment
+### 2. Create a Virtual Environment
 
 ```bash
 python -m venv .venv
 ```
 
-Activate it on Windows PowerShell:
+Activate it on Windows:
 
 ```powershell
 .venv\Scripts\Activate.ps1
 ```
 
-### 3. Install dependencies
+### 3. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 4. Run automated tests
+### 4. Set Up the Local AI Model
+
+Install Ollama from:
+
+https://ollama.com/
+
+Download the model:
+
+```bash
+ollama pull qwen2.5:1.5b
+```
+
+Check the downloaded model:
+
+```bash
+ollama list
+```
+
+Ollama should be running locally before using the AI investigation functionality.
+
+### 5. Run Automated Tests
 
 ```bash
 python -m pytest -v
 ```
-
----
-
-## 🧪 Example: Vulnerability Scan
-
-The current vulnerability engine can scan an individual package.
-
-```powershell
-python -c "from src.vulnerability_engine import scan_package; import json; print(json.dumps(scan_package('requests', '2.19.0'), indent=2))"
-```
-
-Example output (illustrative):
-
-```json
-{
-  "package": "requests",
-  "installed_version": "2.19.0",
-  "status": "affected",
-  "advisories": [
-    {
-      "ids": [
-        "CVE-2024-47081",
-        "GHSA-9hjg-9r4m-mvj7",
-        "PYSEC-2026-1872"
-      ],
-      "status": "affected"
-    }
-  ],
-  "error": null
-}
-```
-
-Actual advisory results depend on the current OSV.dev database.
 
 ---
 
 ## 🧪 Testing
 
-The project currently has **28 automated tests passing**.
+The project currently has **57 automated tests passing**.
 
-Test coverage includes:
+Testing covers:
 
 - Dependency parsing.
-- Invalid dependency handling.
-- OSV API success and failure scenarios.
-- Version comparison.
-- Affected version ranges.
-- Open-ended affected ranges.
-- Fixed-version extraction.
-- Package and ecosystem matching.
+- OSV API integration.
+- API error handling.
+- Vulnerability version-range evaluation.
 - Advisory deduplication.
-- Shared alias relationships.
+- Fixed-version extraction.
+- Upgrade candidate selection.
+- Project version constraint checks.
+- Python runtime compatibility.
+- AI evidence payload construction.
+- AI response schema validation.
+- Advisory ID and fixed-version validation.
+- AI connection and timeout handling.
 
-Run the test suite:
-
-```bash
-python -m pytest -v
-```
+Tests use mocked responses where appropriate to validate application behavior without depending on live external services.
 
 ---
 
 ## 🔐 Security Design Principles
 
-PatchProof AI is being designed around the following principles:
+PatchProof AI follows several important design principles:
 
-- **Evidence First:** Security decisions should be supported by advisory data.
-- **Deterministic Core:** Version matching should use explicit rules rather than LLM guesses.
-- **Human Approval:** Proposed dependency changes should be reviewable before application.
-- **Fail Safely:** Unknown or unsupported security information should not be treated as safe.
-- **Independent Verification:** Generated patches should not automatically be considered successful.
-- **Transparency:** Reports should explain what was checked and what remains unverified.
+**1. Deterministic Security Decisions**
+
+Vulnerability classification and compatibility decisions are handled by deterministic Python logic rather than trusting LLM-generated conclusions.
+
+**2. Evidence-Based AI**
+
+The AI investigator receives structured advisory evidence instead of unrestricted vulnerability data.
+
+**3. Output Validation**
+
+AI-generated advisory identifiers and fixed versions must match the supplied evidence.
+
+**4. Local AI Processing**
+
+Ollama allows the investigation model to run locally without requiring a paid external LLM API.
+
+**5. Human Approval**
+
+Future remediation functionality will require human review before proposed dependency changes are applied.
+
+**6. Independent Verification**
+
+Future verification functionality will independently recheck the dependency state rather than treating a generated patch as proof of success.
 
 ---
-
-## Compatibility Analysis and Safe Upgrade Recommendations
-
-PatchProof AI now evaluates upgrade candidates using three checks:
-
-1. **Security validation:** Re-evaluates candidate versions against retrieved OSV advisories.
-2. **Dependency constraint validation:** Checks whether the candidate satisfies the project's version requirements.
-3. **Python runtime compatibility:** Checks the package's PyPI `Requires-Python` metadata against the project's Python version.
-
-### Recommendation Pipeline
-
-A candidate is recommended only when all three checks return a successful result.
-
-The pipeline:
-- Extracts fixed versions from affected advisories.
-- Evaluates candidates in ascending version order.
-- Rejects candidates that violate project constraints.
-- Rejects candidates that remain affected or have unknown security status.
-- Rejects candidates with incompatible or unknown Python compatibility.
-- Returns a structured recommendation with supporting check results.
-
-### Example
-
-For `requests==2.19.0`, Python `3.13`, and the constraint `>=2.0,<3.0`, the live test recommended `2.33.0`.
-
-Results:
-- Security status: Unaffected by retrieved, supported OSV ranges.
-- Requirement status: Compatible.
-- Python status: Compatible.
-- Overall status: Recommended.
-
-**Important limitation:** These checks do not guarantee complete application compatibility, transitive dependency resolution, or freedom from all vulnerabilities.
 
 ## 🗺️ Development Roadmap
 
-| Phase | Planned Work |
-|---|---|
-| Day 1 | Project setup and dependency parser |
-| Day 2 | OSV.dev API integration |
-| Day 3 | Vulnerability engine and advisory deduplication |
-| Day 4 | Dependency compatibility engine |
-| Day 5 | AI security investigator |
-| Day 6 | Patch generation and human approval |
-| Day 7 | Repair Confidence Gate and verification |
-| Day 8 | Interactive Streamlit interface |
-| Day 9 | Evaluation, testing and robustness |
-| Day 10 | Final demo, documentation and presentation |
+| Stage | Planned functionality | Status |
+|---|---|---|
+| Day 1 | Dependency parser | Completed |
+| Day 2 | OSV.dev integration | Completed |
+| Day 3 | Vulnerability analysis and deduplication | Completed |
+| Day 4 | Compatibility engine and safe upgrade recommendations | Completed |
+| Day 5 | Local AI investigator | Completed |
+| Day 6 | Patch generation and human approval | In progress |
+| Day 7 | Repair Confidence Gate and verification | Planned |
+| Day 8 | Streamlit user interface | Planned |
+| Day 9 | Robustness testing and evaluation | Planned |
+| Day 10 | Final demonstration and documentation | Planned |
 
 ---
 
-## 🎯 Long-Term Vision
+## ⚠️ Current Limitations
 
-The goal is to develop PatchProof AI into a reliable security remediation assistant that helps developers move beyond vulnerability detection toward safer, explainable, and verifiable dependency updates.
+- Dependency parsing currently focuses on `requirements.txt`.
+- OSV version-range support covers selected ecosystem events, not every possible OSV range format.
+- Security conclusions are limited to the retrieved and supported OSV evidence.
+- PyPI `Requires-Python` compatibility does not guarantee full application or transitive dependency compatibility.
+- AI output validation checks structure and evidence references, but does not prove every generated explanation is factually correct.
+- Patch generation and independent remediation verification are not yet implemented.
 
-The central idea is simple:
-
-**Detect → Investigate → Recommend → Review → Repair → Verify**
-
-A proposed fix should never be presented as a verified fix without independent evidence.
+An `unaffected` result means the version was outside the supported affected ranges found in the retrieved OSV evidence. It does not mean the package is completely secure.
 
 ---
 
-## 👨‍💻 Author
+## 👨‍💻 Developer
 
 **Pranav Pawar**
 
-B.Tech Computer Science Engineering  
-Pimpri Chinchwad University, Pune
+B.Tech Computer Science Student | AI/ML & Software Development Enthusiast
 
-GitHub: [Pranav497](https://github.com/Pranav497)
-
-Project Repository: [PatchProof AI](https://github.com/Pranav497/PatchProof-AI)
+- GitHub: https://github.com/Pranav497
+- Project Repository: https://github.com/Pranav497/PatchProof-AI
 
 ---
 
-*Built as part of the ATOM AI Hackathon by AIbrix × The Skillians.*
+## 🌱 Project Vision
 
-#AI #CyberSecurity #Python #ArtificialIntelligence #DevSecOps #OpenSource
+The long-term vision of PatchProof AI is to move beyond vulnerability detection and build an evidence-driven dependency remediation system.
+
+The goal is not simply to suggest an upgrade, but to answer three important questions:
+
+1. Why is this dependency vulnerable?
+2. Why is this upgrade a suitable candidate?
+3. What evidence proves that the remediation worked?
+
+**PatchProof AI — Detect. Investigate. Remediate. Verify.**
