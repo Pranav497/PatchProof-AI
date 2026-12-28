@@ -56,3 +56,12 @@ def test_rejects_invalid_input():
     result = verify_repair("", "2.33.0", "2.33.0")
 
     assert result["status"] == "unverified"
+
+@patch("src.verification_engine.scan_package")
+def test_returns_unverified_when_scan_raises_exception(mock_scan):
+    mock_scan.side_effect = Exception("Unexpected connection failure")
+
+    result = verify_repair("requests", "2.33.0", "2.33.0")
+
+    assert result["status"] == "unverified"
+    assert "Unexpected connection failure" in result["error"]

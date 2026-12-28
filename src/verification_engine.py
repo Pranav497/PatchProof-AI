@@ -41,7 +41,16 @@ def verify_repair(
             "error": "Installed version does not match expected version."
         }
 
-    scan_result = scan_package(package_name, actual_version)
+    try:
+        scan_result = scan_package(package_name, actual_version)
+
+    except Exception as error:
+        return {
+            "status": "unverified",
+            "package": package_name,
+            "version": actual_version,
+            "error": f"Vulnerability scan failed: {error}"
+        }
 
     if not isinstance(scan_result, dict):
         return {

@@ -1,3 +1,4 @@
+
 import pytest
 import json
 from unittest.mock import Mock, patch
@@ -174,18 +175,28 @@ def test_rejects_invented_advisory_id(mock_post, evidence):
 
 
 @patch("src.ai_investigator.requests.post")
-def test_rejects_wrong_group_fixed_version(mock_post, evidence):
+def test_replaces_wrong_group_fixed_version_with_osv_evidence(
+    mock_post, evidence
+):
     ai_data = valid_ai_response()
 
-    # 2.32.0 belongs to the second group, not the first.
+    # Deliberately give the first finding the second group's fix.
     ai_data["findings"][0]["fixed_versions"] = ["2.32.0"]
 
     mock_post.return_value = mock_ollama_response(ai_data)
 
     result = investigate_advisories(evidence)
 
-    assert result["status"] == "error"
-    assert "unsupported fixed version" in result["error"]
+    assert result["status"] == "success"
+
+    findings = result["analysis"]["findings"]
+
+    # The backend must replace the incorrect AI value
+    # with the first group's trusted OSV fixed version.
+    assert findings[0]["fixed_versions"] == ["2.32.4"]
+
+    # The second finding must retain its own OSV fixed version.
+    assert findings[1]["fixed_versions"] == ["2.32.0"]
 
 
 @patch("src.ai_investigator.requests.post")
