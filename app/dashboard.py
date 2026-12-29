@@ -1818,34 +1818,47 @@ elif page == "AI Investigator":
                         "AI-generated explanations may be incomplete or inaccurate. "
                         "Use the original OSV advisory records as the evidence source."
                     )
-
-    
     else:
-                error_message = ai_result.get(
-                      "error",
-                      "AI investigation could not be completed.",
-                    )
+        if isinstance(ai_result, dict):
+            error_message = str(
+                ai_result.get(
+                    "error",
+                    "AI investigation could not be completed.",
+                )
+            )
+        else:
+            error_message = (
+                "AI investigation result is unavailable or invalid. "
+                "Please run the investigation again."
+            )
 
-                if "unavailable in this environment" in error_message:
-                   st.warning("Local AI Investigator is currently unavailable.")
+        if "unavailable in this environment" in error_message.lower():
+            st.warning("Local AI Investigator is currently unavailable.")
 
-                   st.info(
-                         "PatchProof AI's vulnerability scanning and OSV security "
-                         "evidence remain available. The AI Investigator uses Ollama "
-                         "running locally, which is not accessible from this "
-                         "Streamlit Cloud deployment. Run the application locally "
-                         "with Ollama to use AI-assisted investigation."
-                  )
+            st.info(
+                "PatchProof AI's vulnerability scanning and OSV security "
+                "evidence remain available. The AI Investigator uses Ollama "
+                "running locally, which is not accessible from this "
+                "Streamlit Cloud deployment. Run the application locally "
+                "with Ollama to use AI-assisted investigation."
+            )
 
-                elif "timed out" in error_message.lower():
-                    st.warning(
-                     "AI investigation timed out. Original OSV security "
-                     "evidence remains available."
-                 )
+        elif "timed out" in error_message.lower():
+            st.warning(
+                "AI investigation timed out. Original OSV security "
+                "evidence remains available."
+            )
 
-                else:
-                     st.error(error_message)
+        elif "ollama connection failed" in error_message.lower():
+            st.warning("Local AI Investigator is currently unavailable.")
 
+            st.info(
+                "The local Ollama service could not be reached. "
+                "Vulnerability scanning and OSV evidence remain available."
+            )
+
+        else:
+            st.error(error_message)
 # ==========================================================
 # 10. REMEDIATION CENTER
 # ==========================================================
