@@ -2,6 +2,8 @@
 from pathlib import Path
 import shutil
 
+from src.patch_generator import generate_patch
+
 
 def create_backup(file_path):
     """
@@ -47,10 +49,11 @@ def create_backup(file_path):
             "error": f"Backup creation failed: {error}"
         }
 
+
 def apply_patch(file_path, patch_result, approved=False):
     """
     Apply a previously generated patch after explicit approval.
-    Creates a backup before modifying the original file.
+    Validates preview integrity and creates a backup before modification.
     """
 
     if approved is not True:
@@ -71,6 +74,7 @@ def apply_patch(file_path, patch_result, approved=False):
             "error": "Only successful patch previews can be applied."
         }
 
+    # Extract and validate patch content first.
     original_content = patch_result.get("original_content")
     updated_content = patch_result.get("updated_content")
 
@@ -86,6 +90,29 @@ def apply_patch(file_path, patch_result, approved=False):
         return {
             "status": "error",
             "error": "Patch does not contain any changes."
+        }
+
+    # Regenerate the preview to detect modifications.
+    regenerated_patch = generate_patch(
+        original_content,
+        patch_result.get("package"),
+        patch_result.get("old_version"),
+        patch_result.get("new_version")
+    )
+
+    if regenerated_patch.get("status") != "success":
+        return {
+            "status": "error",
+            "error": "Patch preview validation failed."
+        }
+
+    if (
+        regenerated_patch["updated_content"] != updated_content
+        or regenerated_patch["diff"] != patch_result.get("diff")
+    ):
+        return {
+            "status": "error",
+            "error": "Patch preview was modified. Generate a new patch."
         }
 
     path = Path(file_path)
@@ -106,6 +133,7 @@ def apply_patch(file_path, patch_result, approved=False):
                 "error": "File changed after preview. Generate a new patch."
             }
 
+        # Create backup only after all validations pass.
         backup_result = create_backup(path)
 
         if backup_result["status"] != "success":
@@ -116,7 +144,7 @@ def apply_patch(file_path, patch_result, approved=False):
                 file.write(updated_content)
 
             with path.open("r", encoding="utf-8", newline="") as file:
-               verified_content = file.read()
+                verified_content = file.read()
 
             if verified_content != updated_content:
                 raise OSError("Post-write verification failed.")
@@ -139,7 +167,9 @@ def apply_patch(file_path, patch_result, approved=False):
 
             return {
                 "status": "error",
-                "error": f"Patch application failed: {error}. Original restored."
+                "error": (
+                    f"Patch application failed: {error}. Original restored."
+                )
             }
 
         return {

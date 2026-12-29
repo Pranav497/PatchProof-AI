@@ -180,3 +180,34 @@ def test_restores_original_file_after_write_failure(tmp_path):
 
     backup = tmp_path / "requirements.txt.patchproof.bak"
     assert backup.exists()
+
+
+def test_rejects_tampered_patch_preview(tmp_path):
+    original = tmp_path / "requirements.txt"
+    original_content = "requests==2.19.0\n"
+
+    with original.open("w", encoding="utf-8", newline="") as file:
+        file.write(original_content)
+
+    patch_result = generate_patch(
+        original_content,
+        "requests",
+        "2.19.0",
+        "2.33.0"
+    )
+
+    # Simulate unauthorized modification of the preview.
+    patch_result["updated_content"] = (
+        "requests==2.33.0\nmalicious-package==1.0.0\n"
+    )
+
+    result = apply_patch(
+        original,
+        patch_result,
+        approved=True
+    )
+
+    assert result["status"] == "error"
+
+    with original.open("r", encoding="utf-8", newline="") as file:
+        assert file.read() == original_content

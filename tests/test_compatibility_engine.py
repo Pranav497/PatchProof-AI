@@ -264,3 +264,49 @@ def test_rejects_candidate_outside_project_constraint(monkeypatch):
     )
 
     assert result is None
+
+def test_does_not_recommend_upgrade_from_unknown_advisory_evidence(
+    monkeypatch
+):
+    import src.compatibility_engine as compatibility_engine
+
+    advisories = [{
+        "status": "unknown",
+        "records": [{
+            "status": "unknown",
+            "fixed_versions": ["2.32.4"],
+            "raw_advisory": {
+                "id": "GHSA-unknown-test",
+                "affected": []
+            }
+        }]
+    }]
+
+    python_check_called = False
+
+    def mock_python_check(package, version, python):
+        nonlocal python_check_called
+        python_check_called = True
+
+        return {
+            "status": "compatible",
+            "requires_python": ">=3.8",
+            "message": "Compatible"
+        }
+
+    monkeypatch.setattr(
+        compatibility_engine,
+        "check_python_compatibility",
+        mock_python_check
+    )
+
+    result = compatibility_engine.recommend_safe_upgrade(
+        package_name="requests",
+        advisories=advisories,
+        installed_version="2.19.0",
+        python_version="3.13",
+        specifier=""
+    )
+
+    assert result is None
+    assert python_check_called is False
