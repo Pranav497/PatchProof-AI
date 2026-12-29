@@ -21,9 +21,22 @@ Developers often struggle to:
 - Find appropriate fixed versions.
 - Select upgrades compatible with project requirements and Python runtime.
 - Apply dependency updates safely.
-- Confirm whether a remediation actually resolved the identified vulnerability.
+- Confirm whether a remediation resolved the identified vulnerability.
 
-PatchProof AI brings these activities into one evidence-driven workflow.
+PatchProof AI brings these activities together in one evidence-driven workflow.
+
+---
+
+## ⭐ Project Highlights
+
+- **84 automated tests passing** in the latest test run.
+- OSV.dev integration for vulnerability intelligence.
+- Local AI investigation using Qwen2.5 1.5B through Ollama.
+- Evidence-backed upgrade recommendations.
+- Python runtime and dependency constraint compatibility checks.
+- Human-approved patch application with backup safeguards.
+- Independent post-remediation verification.
+- Interactive Streamlit dashboard with six workspaces.
 
 ---
 
@@ -75,6 +88,7 @@ PatchProof AI brings these activities into one evidence-driven workflow.
 - Creates a backup before modifying the original file.
 - Checks whether the original file changed after preview.
 - Verifies the written content after patch application.
+- Attempts rollback if patch writing fails.
 
 ### 7. Independent Verification
 - Compares expected and actual dependency versions.
@@ -194,15 +208,16 @@ PatchProof-AI/
 │   └── verification_engine.py
 │
 ├── tests/
-│   ├── test_dependency_parser.py
-│   ├── test_osv_client.py
-│   ├── test_vulnerability_engine.py
-│   ├── test_compatibility_engine.py
-│   ├── test_python_compatibility.py
 │   ├── test_ai_investigator.py
-│   ├── test_patch_generator.py
+│   ├── test_compatibility_engine.py
+│   ├── test_dependency_parser.py
+│   ├── test_integration_workflow.py
+│   ├── test_osv_client.py
 │   ├── test_patch_applier.py
-│   └── test_verification_engine.py
+│   ├── test_patch_generator.py
+│   ├── test_python_compatibility.py
+│   ├── test_verification_engine.py
+│   └── test_vulnerability_engine.py
 │
 ├── data/
 │   └── sample_requirements.txt
@@ -271,7 +286,7 @@ Ensure Ollama is running locally before using AI Investigator.
 ### 5. Run the application
 
 ```bash
-streamlit run app/dashboard.py
+python -m streamlit run app/dashboard.py
 ```
 
 ### 6. Run automated tests
@@ -284,9 +299,9 @@ python -m pytest -v
 
 ## 🧪 Testing
 
-**Current test result: 80 passed**
+**Latest automated test result: 84 passed, 0 failed.**
 
-The automated test suite covers:
+The test suite covers:
 
 - Dependency parsing and validation.
 - OSV API integration and error handling.
@@ -302,8 +317,12 @@ The automated test suite covers:
 - Patch generation and diff creation.
 - Human approval requirements.
 - Backup creation and patch application.
+- Windows line-ending preservation.
+- Patch tampering detection.
+- Rollback after write failure.
 - Independent repair verification.
 - Verification error and exception handling.
+- End-to-end vulnerability remediation workflow.
 
 Tests use mocked responses where appropriate to validate application behavior without depending on live external services.
 
@@ -323,12 +342,13 @@ Tests use mocked responses where appropriate to validate application behavior wi
 ## ⚠️ Current Limitations
 
 - Dependency parsing currently focuses on `requirements.txt`.
+- The scanner currently analyses exact pinned dependencies (`package==version`).
 - OSV version-range handling supports selected ecosystem event formats, not every possible format.
 - Security conclusions are limited to the retrieved and supported OSV evidence.
 - PyPI `Requires-Python` compatibility does not guarantee complete application or transitive dependency compatibility.
 - AI output validation checks response structure and evidence references but cannot prove every generated explanation is factually correct.
 - A verified result means no affected supported OSV ranges were found in the retrieved scan. It does not prove that a package is completely secure.
-- The current verification engine checks the supplied package version; it does not independently validate the entire application's runtime behavior.
+- The current verification engine checks the supplied package version; it does not independently inspect the installed Python environment or validate the entire application's runtime behavior.
 
 ---
 
@@ -336,16 +356,16 @@ Tests use mocked responses where appropriate to validate application behavior wi
 
 | Stage | Work | Status |
 |---|---|---|
-| Day 1 | Dependency parser and tests | Completed |
+| Day 1 | Dependency parser and automated tests | Completed |
 | Day 2 | OSV.dev API integration | Completed |
 | Day 3 | Vulnerability analysis and advisory deduplication | Completed |
 | Day 4 | Compatibility engine and upgrade recommendations | Completed |
 | Day 5 | Local AI investigator | Completed |
 | Day 6 | Patch generation and application safeguards | Completed |
 | Day 7 | Repair verification workflow | Completed |
-| Day 8 | Streamlit dashboard, robustness improvements and tests | Completed |
-| Day 9 | Final robustness and evaluation | Upcoming |
-| Day 10 | Final demonstration and submission preparation | Upcoming |
+| Day 8 | Streamlit dashboard and robustness improvements | Completed |
+| Day 9 | Dashboard validation, integration evaluation, visual improvements and 84 passing tests | Completed |
+| Day 10 | Final demonstration, documentation polish and submission preparation | In Progress |
 
 ---
 
