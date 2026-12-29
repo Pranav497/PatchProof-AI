@@ -1,8 +1,17 @@
+
 import streamlit as st
 import tempfile
 import os
 import html
+import sys
+from pathlib import Path
 from datetime import datetime, timezone
+
+# Ensure the project root is available for imports
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 
 from src.dependency_parser import parse_requirements_file
 
@@ -698,30 +707,311 @@ html, body, [class*="css"] {
     color: #E5EDF7 !important;
 }
 
-/* ALERTS */
 
+
+/* =====================================================
+   PATCHPROOF AI — GLOBAL READABILITY & CONTRAST SYSTEM
+   ===================================================== */
+
+:root {
+    color-scheme: dark;
+    --pp-bg: #080F1D;
+    --pp-surface: #17263A;
+    --pp-surface-2: #1B3048;
+    --pp-input: #101F33;
+    --pp-border: #526B87;
+    --pp-text: #F1F5F9;
+    --pp-muted: #CBD5E1;
+    --pp-cyan: #83DEFF;
+    --pp-green: #86EFAC;
+    --pp-amber: #FCD34D;
+    --pp-red: #FDA4AF;
+}
+
+/* Main application */
+.stApp,
+[data-testid="stAppViewContainer"] {
+    background: var(--pp-bg) !important;
+    color: var(--pp-text) !important;
+}
+
+/* Global readable text */
+.stApp p,
+.stApp li,
+.stApp label,
+.stApp small,
+.stApp .stMarkdown,
+.stApp [data-testid="stMarkdownContainer"] p,
+.stApp [data-testid="stMarkdownContainer"] li {
+    color: var(--pp-text) !important;
+    opacity: 1 !important;
+    line-height: 1.7 !important;
+}
+
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4,
+.stApp h5,
+.stApp strong,
+.stApp b {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+.stApp [data-testid="stCaptionContainer"],
+.stApp [data-testid="stCaptionContainer"] * {
+    color: var(--pp-muted) !important;
+    opacity: 1 !important;
+}
+
+/* All common content panels */
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stContainer"],
+[data-testid="stExpander"],
+[data-testid="stExpander"] details,
+[data-testid="stExpander"] summary,
+[data-testid="stExpanderDetails"] {
+    background-color: var(--pp-surface) !important;
+    border-color: var(--pp-border) !important;
+    color: var(--pp-text) !important;
+}
+
+/* Expander content */
+[data-testid="stExpander"] p,
+[data-testid="stExpander"] span,
+[data-testid="stExpander"] label,
+[data-testid="stExpander"] summary * {
+    color: var(--pp-text) !important;
+    opacity: 1 !important;
+}
+
+/* Alerts — use dark neutral panels */
 [data-testid="stAlert"] {
-    background: #192C43 !important;
-    border: 1px solid #49627D !important;
-    border-radius: 10px !important;
+    background: #172B43 !important;
+    border: 1px solid #58718D !important;
+    border-radius: 11px !important;
+    opacity: 1 !important;
 }
 
 [data-testid="stAlert"] p,
-[data-testid="stAlert"] span {
+[data-testid="stAlert"] span,
+[data-testid="stAlert"] strong,
+[data-testid="stAlert"] li,
+[data-testid="stAlert"] div {
     color: #FFFFFF !important;
+    opacity: 1 !important;
     font-weight: 600 !important;
 }
 
-/* CODE / JSON */
+/* Inputs */
+.stTextInput input,
+.stTextArea textarea,
+[data-testid="stNumberInput"] input {
+    background: var(--pp-input) !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid #6487AD !important;
+    caret-color: var(--pp-cyan) !important;
+    opacity: 1 !important;
+}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #C0D0E1 !important;
+    -webkit-text-fill-color: #C0D0E1 !important;
+    opacity: 1 !important;
+}
+
+.stTextInput label,
+.stTextArea label,
+[data-testid="stNumberInput"] label,
+[data-testid="stSelectbox"] label,
+[data-testid="stMultiSelect"] label,
+[data-testid="stFileUploader"] label {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+/* Select boxes and dropdowns */
+[data-testid="stSelectbox"] div,
+[data-testid="stMultiSelect"] div,
+[data-baseweb="select"] *,
+[data-baseweb="popover"],
+[data-baseweb="menu"],
+[data-baseweb="menu"] li {
+    color: #FFFFFF !important;
+}
+
+[data-baseweb="select"] > div {
+    background: var(--pp-input) !important;
+    border-color: #6487AD !important;
+}
+
+/* File uploader */
+[data-testid="stFileUploader"] {
+    background: var(--pp-surface) !important;
+    border: 1px dashed #6487AD !important;
+}
+
+[data-testid="stFileUploader"] section {
+    background: #1B3048 !important;
+}
+
+[data-testid="stFileUploader"] p,
+[data-testid="stFileUploader"] span,
+[data-testid="stFileUploader"] small {
+    color: #FFFFFF !important;
+    opacity: 1 !important;
+}
+
+/* Buttons */
+.stButton button,
+.stDownloadButton button {
+    background: #245B91 !important;
+    color: #FFFFFF !important;
+    border: 1px solid #76B9ED !important;
+    opacity: 1 !important;
+}
+
+.stButton button *,
+.stDownloadButton button * {
+    color: #FFFFFF !important;
+}
+
+/* Code, JSON and patch previews */
+[data-testid="stCodeBlock"],
+[data-testid="stCodeBlock"] pre,
+[data-testid="stCodeBlock"] code,
+[data-testid="stJson"] {
+    background: #091525 !important;
+    color: #EAF4FF !important;
+    border: 1px solid #526B87 !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stCodeBlock"] span {
+    opacity: 1 !important;
+}
+
+/* Tables and dataframe */
+[data-testid="stDataFrame"],
+[data-testid="stTable"],
+[data-testid="stDataFrame"] * {
+    color: #F1F5F9 !important;
+}
+
+[data-testid="stDataFrame"] {
+    background: var(--pp-surface) !important;
+}
+
+/* Technical identifiers and versions */
+.fixed-version,
+.pill-affected,
+.pill-safe,
+.pill-unknown {
+    opacity: 1 !important;
+    font-weight: 750 !important;
+}
+
+/* Custom content cards */
+.advisory-card,
+.sidebar-panel,
+.result-card,
+.module-card {
+    background: #17263A !important;
+    border-color: #526B87 !important;
+}
+
+.advisory-heading,
+.module-card h3,
+.result-card h3 {
+    color: #FFFFFF !important;
+}
+
+.advisory-description,
+.module-card p,
+.result-card p {
+    color: #E2EAF4 !important;
+}
+
+/* Focus indicators */
+.stTextInput input:focus,
+.stTextArea textarea:focus,
+[data-baseweb="select"] > div:focus-within {
+    border-color: #83DEFF !important;
+    box-shadow: 0 0 0 2px rgba(131, 222, 255, 0.2) !important;
+}
+
+/* Sidebar */
+[data-testid="stSidebar"] {
+    background: #0C1728 !important;
+}
+
+[data-testid="stSidebar"] * {
+    opacity: 1 !important;
+}
+
+[data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] span {
+    color: #EAF2FC !important;
+}
+
+/* Remove unwanted faded text */
+.stApp [disabled],
+.stApp [aria-disabled="true"] {
+    opacity: 0.85 !important;
+}
+
+
+/* CODE / JSON / PATCH PREVIEWS */
 
 [data-testid="stCodeBlock"],
 [data-testid="stCodeBlock"] pre,
 [data-testid="stCodeBlock"] code,
 [data-testid="stJson"] {
-    background: #0D192A !important;
-    color: #E1EDFA !important;
-    border-color: #405873 !important;
+    background: #091525 !important;
+    color: #EAF4FF !important;
+    border: 1px solid #405873 !important;
+    border-radius: 9px !important;
 }
+
+[data-testid="stCodeBlock"] pre,
+[data-testid="stCodeBlock"] code {
+    color: #EAF4FF !important;
+    opacity: 1 !important;
+}
+
+[data-testid="stCodeBlock"] span {
+    opacity: 1 !important;
+}
+
+/* TEXT INPUT AND TEXT AREA READABILITY */
+
+.stTextInput input,
+.stTextArea textarea {
+    background: #101F33 !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 1px solid #6487AD !important;
+    border-radius: 9px !important;
+    caret-color: #67E8F9 !important;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus {
+    border-color: #67E8F9 !important;
+    box-shadow: 0 0 0 2px rgba(103, 232, 249, 0.18) !important;
+}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #B8C9DD !important;
+    -webkit-text-fill-color: #B8C9DD !important;
+    opacity: 1 !important;
+}
+
 
 /* FOOTER */
 
