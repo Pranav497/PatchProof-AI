@@ -1738,10 +1738,22 @@ elif page == "AI Investigator":
                         }
                         st.session_state.ai_package = selected_package_key
 
+            
             ai_result = st.session_state.ai_result
 
-            if ai_result and st.session_state.ai_package == selected_package_key:
-                if ai_result.get("status") == "success":
+           # Protect the dashboard from invalid or stale AI session data.
+    if ai_result is not None and not isinstance(ai_result, dict):
+           st.session_state.ai_result = None
+           ai_result = None
+           st.warning(
+           "Previous AI investigation data was invalid. "
+           "Please run the investigation again."
+          )
+
+    if ai_result and st.session_state.ai_package == selected_package_key:
+                
+                
+           if ai_result.get("status") == "success":
                     analysis = ai_result.get("analysis", {})
 
                     st.success("AI investigation completed.")
@@ -1808,7 +1820,7 @@ elif page == "AI Investigator":
                     )
 
     
-            else:
+    else:
                 error_message = ai_result.get(
                       "error",
                       "AI investigation could not be completed.",
