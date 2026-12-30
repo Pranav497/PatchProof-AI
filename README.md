@@ -192,7 +192,16 @@ python -m pytest -v
 **Latest recorded result: 84 tests passed.**
 
 The test suite covers dependency parsing, API handling, vulnerability analysis, compatibility checks, patch generation, patch safeguards, verification, and AI investigation handling.
+## Application Screenshots
 
+### Dependency Scanner
+file:///C:/Users/Pranav/OneDrive/Pictures/Screenshots/Screenshot%20(307).png
+
+### Remediation Center
+file:///C:/Users/Pranav/OneDrive/Pictures/Screenshots/Screenshot%20(309).png
+
+### Verification Center
+file:///C:/Users/Pranav/OneDrive/Pictures/Screenshots/Screenshot%20(310).png
 ## Current limitations
 
 This is a hackathon MVP, and there are areas that still need improvement.
