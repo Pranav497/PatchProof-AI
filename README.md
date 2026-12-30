@@ -41,7 +41,8 @@ The application is organized around six workspaces.
 | Remediation Center | Evaluates upgrade candidates and prepares patch previews. |
 | Verification Center | Performs a fresh scan to check the remediation result. |
 
-The workflow is:
+The workflow is:<img width="1700" height="2952" alt="image" src="https://github.com/user-attachments/assets/9d05cf28-fdab-47ec-8966-8064aef3fac1" />
+
 
 ```text
 Requirements File
