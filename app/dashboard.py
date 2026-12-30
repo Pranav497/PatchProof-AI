@@ -1045,6 +1045,28 @@ def safe_text(value, fallback="Not available"):
         return fallback
     return str(value)
 
+def display_bullet_list(value, empty_message="No limitations reported."):
+    """Display AI-generated list data as readable bullet points."""
+
+    if isinstance(value, list):
+        items = [
+            str(item).strip()
+            for item in value
+            if isinstance(item, str) and item.strip()
+        ]
+
+    elif isinstance(value, str) and value.strip():
+        items = [value.strip()]
+
+    else:
+        items = []
+
+    if not items:
+        st.caption(empty_message)
+        return
+
+    for item in items:
+        st.markdown(f"- {html.escape(item)}")
 
 def page_header(tag, title, description):
     st.markdown(
@@ -1804,15 +1826,18 @@ elif page == "AI Investigator":
                                     st.write(fixed_versions)
 
                                 st.markdown("**Limitations**")
-                                st.write(finding.get("limitations", []))
+                                display_bullet_list(
+                                   finding.get("limitations", []),
+                                   "No specific limitations reported for this finding."
+                                )
 
                     section_heading("Overall Limitations")
-                    st.write(
-                        analysis.get(
-                            "overall_limitations",
-                            "No overall limitations were supplied.",
-                        )
+                    display_bullet_list(
+                        analysis.get("overall_limitations",[]),
+                            "No overall limitations were supplied."
                     )
+                        
+                    
 
                     st.caption(
                         "AI-generated explanations may be incomplete or inaccurate. "
