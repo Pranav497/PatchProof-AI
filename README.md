@@ -1,4 +1,4 @@
-# PatchProof AI
+🛡️PatchProof AI
 
 **A Python dependency vulnerability detection and remediation tool.**
 
