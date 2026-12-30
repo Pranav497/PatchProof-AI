@@ -1712,7 +1712,7 @@ elif page == "Vulnerability Intelligence":
 elif page == "AI Investigator":
     page_header(
         "LOCAL AI INVESTIGATION",
-        "🧠 AI Investigator",
+        "AI Investigator",
         "Use your local Qwen model to explain structured OSV evidence. "
         "The AI explanation is supplementary to the original advisory records.",
     )
@@ -1721,11 +1721,13 @@ elif page == "AI Investigator":
 
     if not results:
         st.info("Run a dependency scan first.")
+
     else:
         affected_items = get_affected_items(results)
 
         if not affected_items:
             st.info("No affected packages are available for investigation.")
+
         else:
             options = [
                 f"{item['dependency'].get('name', 'Unknown')} "
@@ -1733,26 +1735,39 @@ elif page == "AI Investigator":
                 for item in affected_items
             ]
 
-            selected = st.selectbox("Select affected package", options)
+            selected = st.selectbox(
+                "Select affected package",
+                options,
+            )
+
             selected_index = options.index(selected)
             selected_item = affected_items[selected_index]
             selected_package_key = selected
 
+            # Reset previous results when package selection changes.
             if st.session_state.ai_package != selected_package_key:
                 st.session_state.ai_result = None
                 st.session_state.ai_package = selected_package_key
 
+            # Run the AI investigation only after explicit user action.
             if st.button(
-                "🧠 Investigate with local AI",
+                "Investigate with local AI",
                 type="primary",
                 key="run_ai_investigation",
             ):
-                with st.spinner("Investigating advisory evidence using local AI..."):
+                with st.spinner(
+                    "Investigating advisory evidence using local AI..."
+                ):
                     try:
-                        evidence = build_evidence_payload(selected_item["scan"])
+                        evidence = build_evidence_payload(
+                            selected_item["scan"]
+                        )
+
                         investigation = investigate_advisories(evidence)
+
                         st.session_state.ai_result = investigation
                         st.session_state.ai_package = selected_package_key
+
                     except Exception as error:
                         st.session_state.ai_result = {
                             "status": "error",
@@ -1760,130 +1775,196 @@ elif page == "AI Investigator":
                         }
                         st.session_state.ai_package = selected_package_key
 
-            
-            ai_result = st.session_state.ai_result
+            # Read the result for the currently selected package.
+            ai_result = st.session_state.get("ai_result")
 
-           # Protect the dashboard from invalid or stale AI session data.
-    if ai_result is not None and not isinstance(ai_result, dict):
-           st.session_state.ai_result = None
-           ai_result = None
-           st.warning(
-           "Previous AI investigation data was invalid. "
-           "Please run the investigation again."
-          )
+            if (
+                ai_result is not None
+                and not isinstance(ai_result, dict)
+            ):
+                st.session_state.ai_result = None
+                ai_result = None
 
-    if ai_result and st.session_state.ai_package == selected_package_key:
-                
-                
-           if ai_result.get("status") == "success":
-                    analysis = ai_result.get("analysis", {})
+                st.warning(
+                    "Previous AI investigation data was invalid. "
+                    "Please run the investigation again."
+                )
 
-                    st.success("AI investigation completed.")
+            if st.session_state.ai_package == selected_package_key:
 
-                    section_heading("Executive Summary")
-                    executive_summary = safe_text(
-                        analysis.get("executive_summary"),
-                        "No executive summary was returned.",
-                    )
-                    st.markdown(
-                        f"""
-                        <div class="workspace-panel">
-                            <h3>Investigation summary</h3>
-                            <p>{html.escape(executive_summary)}</p>
-                        </div>
-                        """,
-                        unsafe_allow_html=True,
-                    )
+                if isinstance(ai_result, dict):
 
-                    findings = analysis.get("findings", [])
-                    section_heading("Security Findings", f"{len(findings)} finding(s) returned.")
+                    if ai_result.get("status") == "success":
 
-                    if not findings:
-                        st.info("The AI investigator did not return individual findings.")
-                    else:
-                        for index, finding in enumerate(findings, start=1):
-                            if not isinstance(finding, dict):
-                                continue
+                        analysis = ai_result.get("analysis", {})
 
-                            title = safe_text(finding.get("title"), "Security finding")
+                        if not isinstance(analysis, dict):
+                            st.error(
+                                "AI returned an invalid analysis structure."
+                            )
 
-                            with st.expander(f"{index}. {title}"):
-                                st.markdown("**Explanation**")
-                                st.write(safe_text(finding.get("explanation")))
+                        else:
+                            st.success("AI investigation completed.")
 
-                                st.markdown("**Advisory IDs**")
-                                advisory_ids = finding.get("advisory_ids", [])
-                                if isinstance(advisory_ids, list):
-                                    st.write(", ".join(str(value) for value in advisory_ids))
-                                else:
-                                    st.write(advisory_ids)
+                            section_heading("Executive Summary")
 
-                                st.markdown("**Evidence-backed fixed versions**")
-                                fixed_versions = finding.get("fixed_versions", [])
-                                if isinstance(fixed_versions, list):
-                                    st.write(", ".join(str(value) for value in fixed_versions))
-                                else:
-                                    st.write(fixed_versions)
+                            executive_summary = safe_text(
+                                analysis.get("executive_summary"),
+                                "No executive summary was returned.",
+                            )
 
-                                st.markdown("**Limitations**")
-                                display_bullet_list(
-                                   finding.get("limitations", []),
-                                   "No specific limitations reported for this finding."
+                            st.markdown(
+                                f"""
+                                <div class="workspace-panel">
+                                    <h3>Investigation summary</h3>
+                                    <p>{html.escape(executive_summary)}</p>
+                                </div>
+                                """,
+                                unsafe_allow_html=True,
+                            )
+
+                            findings = analysis.get("findings", [])
+
+                            if not isinstance(findings, list):
+                                findings = []
+
+                            section_heading(
+                                "Security Findings",
+                                f"{len(findings)} finding(s) returned.",
+                            )
+
+                            if not findings:
+                                st.info(
+                                    "The AI investigator did not return "
+                                    "individual findings."
                                 )
 
-                    section_heading("Overall Limitations")
-                    display_bullet_list(
-                        analysis.get("overall_limitations",[]),
-                            "No overall limitations were supplied."
-                    )
-                        
-                    
+                            else:
+                                for index, finding in enumerate(
+                                    findings,
+                                    start=1,
+                                ):
+                                    if not isinstance(finding, dict):
+                                        continue
 
+                                    title = safe_text(
+                                        finding.get("title"),
+                                        "Security finding",
+                                    )
+
+                                    with st.expander(
+                                        f"{index}. {title}"
+                                    ):
+                                        st.markdown("**Explanation**")
+
+                                        st.write(
+                                            safe_text(
+                                                finding.get("explanation")
+                                            )
+                                        )
+
+                                        st.markdown("**Advisory IDs**")
+
+                                        advisory_ids = finding.get(
+                                            "advisory_ids",
+                                            [],
+                                        )
+
+                                        if isinstance(advisory_ids, list):
+                                            st.write(
+                                                ", ".join(
+                                                    str(value)
+                                                    for value in advisory_ids
+                                                )
+                                            )
+                                        else:
+                                            st.write(advisory_ids)
+
+                                        st.markdown(
+                                            "**Evidence-backed fixed versions**"
+                                        )
+
+                                        fixed_versions = finding.get(
+                                            "fixed_versions",
+                                            [],
+                                        )
+
+                                        if isinstance(fixed_versions, list):
+                                            st.write(
+                                                ", ".join(
+                                                    str(value)
+                                                    for value in fixed_versions
+                                                )
+                                            )
+                                        else:
+                                            st.write(fixed_versions)
+
+                                        st.markdown("**Limitations**")
+
+                                        display_bullet_list(
+                                            finding.get("limitations", []),
+                                            "No specific limitations "
+                                            "reported for this finding.",
+                                        )
+
+                            section_heading("Overall Limitations")
+
+                            display_bullet_list(
+                                analysis.get("overall_limitations", []),
+                                "No overall limitations were supplied.",
+                            )
+
+                            st.caption(
+                                "AI-generated explanations may be incomplete "
+                                "or inaccurate. Use the original OSV advisory "
+                                "records as the evidence source."
+                            )
+
+                    else:
+                        error_message = str(
+                            ai_result.get(
+                                "error",
+                                "AI investigation could not be completed.",
+                            )
+                        )
+
+                        error_lower = error_message.lower()
+
+                        if (
+                            "ollama connection failed" in error_lower
+                            or "unavailable in this environment" in error_lower
+                            or "not configured in this deployment" in error_lower
+                        ):
+                            st.warning(
+                                "Local AI Investigator is unavailable "
+                                "in this deployment."
+                            )
+
+                            st.info(
+                                "The AI Investigator requires an Ollama "
+                                "service. Streamlit Cloud cannot access "
+                                "Ollama running on your personal computer "
+                                "through localhost. Run PatchProof AI locally "
+                                "with Ollama to use AI-assisted investigation. "
+                                "Vulnerability scanning and original OSV "
+                                "security evidence remain available."
+                            )
+
+                        elif "timed out" in error_lower:
+                            st.warning(
+                                "AI investigation timed out. Original OSV "
+                                "security evidence remains available."
+                            )
+
+                        else:
+                            st.error(error_message)
+
+                else:
                     st.caption(
-                        "AI-generated explanations may be incomplete or inaccurate. "
-                        "Use the original OSV advisory records as the evidence source."
+                        "Select an affected package and click "
+                        "'Investigate with local AI' to begin."
                     )
-    else:
-        if isinstance(ai_result, dict):
-            error_message = str(
-                ai_result.get(
-                    "error",
-                    "AI investigation could not be completed.",
-                )
-            )
-        else:
-            error_message = (
-                "AI investigation result is unavailable or invalid. "
-                "Please run the investigation again."
-            )
 
-        if "unavailable in this environment" in error_message.lower():
-            st.warning("Local AI Investigator is currently unavailable.")
-
-            st.info(
-                "PatchProof AI's vulnerability scanning and OSV security "
-                "evidence remain available. The AI Investigator uses Ollama "
-                "running locally, which is not accessible from this "
-                "Streamlit Cloud deployment. Run the application locally "
-                "with Ollama to use AI-assisted investigation."
-            )
-
-        elif "timed out" in error_message.lower():
-            st.warning(
-                "AI investigation timed out. Original OSV security "
-                "evidence remains available."
-            )
-
-        elif "ollama connection failed" in error_message.lower():
-            st.warning("Local AI Investigator is currently unavailable.")
-
-            st.info(
-                "The local Ollama service could not be reached. "
-                "Vulnerability scanning and OSV evidence remain available."
-            )
-
-        else:
-            st.error(error_message)
 # ==========================================================
 # 10. REMEDIATION CENTER
 # ==========================================================
