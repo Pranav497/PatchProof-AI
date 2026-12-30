@@ -6,7 +6,7 @@ Find vulnerable dependencies before attackers exploit them. Investigate security
 
 ---
 
-## What is PatchProof AI🛡️s?
+## What is PatchProof AI?
 
 When a Python developer discovers that a dependency has a known vulnerability, identifying the issue is only the first step. They still need to understand the advisory, find a suitable fixed version, update the dependency, and check whether the issue has actually been resolved.
 
