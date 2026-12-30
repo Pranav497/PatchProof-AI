@@ -1,6 +1,6 @@
 🛡️ PatchProof AI
 
-**A Python dependency vulnerability detection and remediation tool.**
+Find vulnerable dependencies before attackers exploit them. Investigate security risks, apply safer upgrades, and verify the fix — all in one workflow.
 
 [Live Demo](https://patchproof-ai-pranav.streamlit.app/) · [GitHub Repository](https://github.com/Pranav497/PatchProof-AI)
 
