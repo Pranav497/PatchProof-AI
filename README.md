@@ -1,4 +1,4 @@
-🛡️ PatchProof AI
+##🛡️ PatchProof AI
 
 Find vulnerable dependencies before attackers exploit them. Investigate security risks, apply safer upgrades, and verify the fix — all in one workflow.
 
