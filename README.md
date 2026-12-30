@@ -41,44 +41,10 @@ The application is organized around six workspaces.
 | Remediation Center | Evaluates upgrade candidates and prepares patch previews. |
 | Verification Center | Performs a fresh scan to check the remediation result. |
 
-The workflow is:<img width="1700" height="2952" alt="image" src="https://github.com/user-attachments/assets/9d05cf28-fdab-47ec-8966-8064aef3fac1" />
+HOW IT WORKS:
 
+<img width="1700" height="2952" alt="image" src="https://github.com/user-attachments/assets/9d05cf28-fdab-47ec-8966-8064aef3fac1" />
 
-```text
-Requirements File
-       |
-       v
-Dependency Parser
-       |
-       v
-Vulnerability Scanner
-       |
-       v
-OSV.dev Advisory Data
-       |
-       v
-Vulnerability Investigation
-       |
-       +------> AI Explanation
-       |
-       v
-Compatibility Evaluation
-       |
-       v
-Patch Preview
-       |
-       v
-User Approval
-       |
-       v
-Patch Application
-       |
-       v
-Fresh Vulnerability Scan
-       |
-       v
-Verification Result
-```
 
 ## A practical example
 
